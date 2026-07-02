@@ -57,7 +57,7 @@
     display: none;
   }
 
-  &:not([data-count=''], [data-count='1']) &__icon {
+  &[data-count]:not([data-count=''], [data-count='1']) &__icon {
     display: flex;
 
     &::after {

@@ -987,8 +987,8 @@ class Tabs extends Component {
     );
   }
 }
-const toast = "ui-toast-1kys1123", toast__icon = "ui-toast__icon-1kys1196", toast__content = "ui-toast__content-1kys1221", style = {
-  "toast-container": "ui-toast-container-1kys1123",
+const toast = "ui-toast-161ht123", toast__icon = "ui-toast__icon-161ht196", toast__content = "ui-toast__content-161ht221", style = {
+  "toast-container": "ui-toast-container-161ht123",
   toast,
   toast__icon,
   toast__content

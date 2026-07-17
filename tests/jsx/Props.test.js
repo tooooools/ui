@@ -25,6 +25,87 @@ describe('Props types', () => {
   })
 })
 
+// ─── instanceOf ───────────────────────────────────────────────────────────────
+
+describe('Props.instanceOf', () => {
+  class Foo {}
+  class Bar {}
+
+  it('passes when value is an instance of the class', () => {
+    expect(() => validate({ x: new Foo() }, { x: Props.instanceOf(Foo) }, 'C')).not.toThrow()
+  })
+
+  it('warns when value is not an instance of the class', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    validate({ x: new Bar() }, { x: Props.instanceOf(Foo) }, 'C')
+    expect(warn.mock.calls[0][0]).toBe('<C x={instanceOf(Foo)} /> is {object}')
+    warn.mockRestore()
+  })
+})
+
+// ─── arrayOf ──────────────────────────────────────────────────────────────────
+
+describe('Props.arrayOf', () => {
+  it('passes when every item matches the test', () => {
+    expect(() => validate({ x: [1, 2, 3] }, { x: Props.arrayOf(Props.number) }, 'C')).not.toThrow()
+  })
+
+  it('passes for an empty array', () => {
+    expect(() => validate({ x: [] }, { x: Props.arrayOf(Props.number) }, 'C')).not.toThrow()
+  })
+
+  it('passes when every item matches a union of tests', () => {
+    expect(() => validate({ x: [1, 'a'] }, { x: Props.arrayOf([Props.number, Props.string]) }, 'C')).not.toThrow()
+  })
+
+  it('warns when some item does not match', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    validate({ x: [1, 'a'] }, { x: Props.arrayOf(Props.number) }, 'C')
+    expect(warn.mock.calls[0][0]).toBe('<C x={arrayOf(number)} /> is {array}')
+    warn.mockRestore()
+  })
+
+  it('warns when value is not an array', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    validate({ x: 'nope' }, { x: Props.arrayOf(Props.number) }, 'C')
+    expect(warn.mock.calls[0][0]).toBe('<C x={arrayOf(number)} /> is {string}')
+    warn.mockRestore()
+  })
+})
+
+// ─── schema ───────────────────────────────────────────────────────────────────
+
+describe('Props.schema', () => {
+  it('passes when object matches the schema', () => {
+    expect(() => validate({ point: { x: 1, y: 2 } }, { point: Props.schema({ x: Props.number, y: Props.number }) }, 'C')).not.toThrow()
+  })
+
+  it('passes when a schema key matches a union of tests', () => {
+    expect(() => validate({ point: { x: 1, y: 'a' } }, { point: Props.schema({ x: Props.number, y: [Props.number, Props.string] }) }, 'C')).not.toThrow()
+  })
+
+  it('warns when a schema key does not match', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    validate({ point: { x: 1, y: 'oops' } }, { point: Props.schema({ x: Props.number, y: Props.number }) }, 'C')
+    expect(warn.mock.calls[0][0]).toBe('<C point={schema(x,y)} /> is {object}')
+    warn.mockRestore()
+  })
+
+  it('warns when value is not an object', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    validate({ point: 'nope' }, { point: Props.schema({ x: Props.number }) }, 'C')
+    expect(warn.mock.calls[0][0]).toBe('<C point={schema(x)} /> is {string}')
+    warn.mockRestore()
+  })
+
+  it('warns when value is an array', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    validate({ point: [1, 2] }, { point: Props.schema({ x: Props.number }) }, 'C')
+    expect(warn.mock.calls[0][0]).toBe('<C point={schema(x)} /> is {array}')
+    warn.mockRestore()
+  })
+})
+
 // ─── validate — optional props ───────────────────────────────────────────────
 
 describe('validate optional props', () => {

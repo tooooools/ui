@@ -36,6 +36,13 @@ describe('validate optional props', () => {
     expect(() => validate({}, { size: Props.number }, 'C')).not.toThrow()
   })
 
+  it('passes when optional value is null', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    expect(() => validate({ size: null }, { size: Props.number }, 'C')).not.toThrow()
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
+  })
+
   it('warns when value does not match type', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     validate({ size: 'xl' }, { size: Props.number }, 'C')
@@ -60,6 +67,11 @@ describe('validate required props', () => {
 
   it('throws when required value is absent', () => {
     expect(() => validate({}, { size: Props.required(Props.number) }, 'C'))
+      .toThrow('<C size={number} /> is required')
+  })
+
+  it('throws when required value is null', () => {
+    expect(() => validate({ size: null }, { size: Props.required(Props.number) }, 'C'))
       .toThrow('<C size={number} /> is required')
   })
 

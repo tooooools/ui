@@ -322,15 +322,28 @@ const Props = new Proxy({
   enum: (...values) => {
     const fn = (value) => values.includes(value);
     return Object.defineProperty(fn, "name", { value: `enum(${values.map((v) => JSON.stringify(v)).join("|")})` }), fn;
+  },
+  instanceOf: (Class) => {
+    const fn = (value) => value instanceof Class;
+    return Object.defineProperty(fn, "name", { value: `instanceOf(${Class.name})` }), fn;
+  },
+  arrayOf: (test) => {
+    const tests = Array.isArray(test) ? test : [test], fn = (value) => Array.isArray(value) && value.every((v) => tests.some((t) => t(v)));
+    return Object.defineProperty(fn, "name", { value: `arrayOf(${tests.map((t) => t.name).join("|")})` }), fn;
+  },
+  schema: (schema) => {
+    const fn = (value) => typeof value == "object" && value !== null && !Array.isArray(value) && Object.entries(schema).every(([key, test]) => (Array.isArray(test) ? test : [test]).some((t) => t(value[key])));
+    return Object.defineProperty(fn, "name", { value: `schema(${Object.keys(schema).join(",")})` }), fn;
   }
 }, {
   get(target, key) {
     if (key in target) return target[key];
     throw new TypeError(`Props.${key} is not a valid prop type`);
   }
-});
+}), FACTORIES = ["required", "enum", "instanceOf", "arrayOf", "schema"];
 function typeOf(value) {
-  const [type] = Object.entries(Props).find(([k, t]) => k !== "required" && k !== "enum" && t(value)) ?? [];
+  if (value === null) return "null";
+  const [type] = Object.entries(Props).find(([k, t]) => !FACTORIES.includes(k) && t(value)) ?? [];
   return type;
 }
 function validate(props, schema, name = "") {
@@ -338,13 +351,13 @@ function validate(props, schema, name = "") {
     const value = props[prop], spec = schema[prop];
     if (spec instanceof Required) {
       const tests2 = Array.isArray(spec.test) ? spec.test : [spec.test], label = tests2.map((t) => t.name).join("|");
-      if (value === void 0)
+      if (value == null)
         throw new TypeError(`<${name} ${prop}={${label}} /> is required`);
       if (!tests2.some((t) => t(value)))
         throw new TypeError(`<${name} ${prop}={${typeOf(value)}} /> must be {${label}}`);
       continue;
     }
-    if (value === void 0) continue;
+    if (value == null) continue;
     const tests = Array.isArray(spec) ? spec : [spec];
     tests.some((t) => t(value)) || console.warn(`<${name} ${prop}={${tests.map((t) => t.name).join("|")}} /> is {${typeOf(value)}}`);
   }
@@ -464,4 +477,4 @@ export {
   h,
   render as r
 };
-//# sourceMappingURL=Component-Bx-l1xa9.js.map
+//# sourceMappingURL=Component-DoUX92EB.js.map

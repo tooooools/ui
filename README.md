@@ -118,7 +118,7 @@ $count.value   //=> 3
 
 An empty signal usable in JSX before its real value exists. Fill it later with `fill()`.
 
-Useful when a prop needs to bind to a signal that only exists once a sibling has been rendered — here, the submit `Button` is disabled until the `Input` ref is available and its `$value` is non-empty:
+Useful when a prop needs to bind to a signal that only exists once a sibling has been rendered: here, the submit `Button` is disabled until the `Input` ref is available and its `$value` is non-empty:
 
 ```jsx
 import { Component } from '@tooooools/ui'
@@ -194,17 +194,20 @@ import { Component, Props, render } from '@tooooools/ui'
 
 class Counter extends Component {
   static props = {
-    // optional — warns if wrong type
+    // optional: warns if wrong type
     label: Props.string,
     initial: Props.number,
 
-    // required — throws if absent or wrong type
+    // required: throws if absent or wrong type
     id: Props.required(Props.string),
 
-    // union — value must match one of the types
+    // required union: throws if absent, or if it matches none of the types
+    content: Props.required([Props.string, Props.object]),
+
+    // union: value must match one of the types
     count: [Props.number, Props.Signal],
 
-    // enum — throws if value is not one of the listed values
+    // enum: throws if value is not one of the listed values
     size: Props.enum('sm', 'md', 'lg')
   }
 
@@ -404,12 +407,12 @@ import { Component } from '@tooooools/ui'
 
 class TodoList extends Component {
   afterRender () {
-    // DOM exists but not yet in document — safe for attribute reads, not layout
+    // DOM exists but not yet in document: safe for attribute reads, not layout
     this.watch(this.$items, this.syncTitle)
   }
 
   afterMount () {
-    // DOM is in document — safe for layout reads, focus, measurements
+    // DOM is in document: safe for layout reads, focus, measurements
     this.refs.input.focus()
   }
 

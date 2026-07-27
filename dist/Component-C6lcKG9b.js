@@ -305,7 +305,7 @@ function render(vnode, parent = document.body, context) {
   return mockComponent = void 0, rendered;
 }
 const Props = new Proxy({
-  required: (test) => new Required(test),
+  required: (...tests) => new Required(tests.length > 1 ? tests : tests[0]),
   // Instances
   SVGElement: (value) => value instanceof SVGElement,
   Element: (value) => value instanceof Element,
@@ -477,4 +477,4 @@ export {
   h,
   render as r
 };
-//# sourceMappingURL=Component-DoUX92EB.js.map
+//# sourceMappingURL=Component-C6lcKG9b.js.map

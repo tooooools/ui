@@ -112,6 +112,10 @@ const $count = persist('counter', 0)
 $count.value = 3
 // reload page
 $count.value   //=> 3
+
+$count.isInitial.value //=> false
+$count.reset()         // back to 0, clears localStorage
+$count.isInitial.value //=> true
 ```
 
 ### `slot()`

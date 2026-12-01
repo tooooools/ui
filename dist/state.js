@@ -100,8 +100,10 @@ function persist(key, value, {
     }
   }
 } = {}) {
-  const NS = window.location.pathname + "__", item = localStorage.getItem(NS + key), signal = writable(item ? decode(item) : value);
-  return item === null && localStorage.setItem(NS + key, encode(signal.value)), signal.persist = (value2) => localStorage.setItem(NS + key, encode(value2)), signal.subscribe(signal.persist), signal;
+  const NS = window.location.pathname + "__", item = localStorage.getItem(NS + key), initial = encode(value), signal = writable(item ? decode(item) : value);
+  return item === null && localStorage.setItem(NS + key, encode(signal.value)), signal.persist = (value2) => localStorage.setItem(NS + key, encode(value2)), signal.subscribe(signal.persist), signal.isInitial = derived(signal, (value2) => encode(value2) === initial), signal.reset = () => {
+    signal.value = decode(initial), localStorage.removeItem(NS + key);
+  }, signal;
 }
 const $ = function(value, derivation, signal = writable, ...params) {
   if (typeof derivation == "function") {

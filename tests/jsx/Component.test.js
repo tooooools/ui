@@ -219,4 +219,13 @@ describe('Component#watch', () => {
     $b.value = 20
     expect(fn).not.toHaveBeenCalled()
   })
+
+  it('releases the source of a derived signal when destroyed', () => {
+    const $source = $(1)
+    class Derivating extends Component { $double = $($source, v => v * 2) }
+    const c = mount(new Derivating())
+    c.watch(c.$double, () => {})
+    c.destroy()
+    expect($source._first ?? null).toBe(null)
+  })
 })

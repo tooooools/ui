@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import Component from '../../lib/jsx/Component.js'
+import { $ } from '../../lib/state/index.js'
 
 class TestComponent extends Component {}
 
@@ -167,5 +168,55 @@ describe('Component#refMap with { multiple: true }', () => {
     cb2(makeEl('b'))
     cb1(null)
     expect(c.refs.byId.get('foo')).toEqual([null, makeEl('b')])
+  })
+})
+
+// ─── watch ────────────────────────────────────────────────────────────────────
+
+function mount (component) {
+  component.mounted = true
+  return component
+}
+
+describe('Component#watch', () => {
+  it('passes the value and the previous value of a single signal', () => {
+    const c = mount(new TestComponent())
+    const $a = $(1)
+    const fn = vi.fn()
+    c.watch($a, fn)
+    $a.value = 2
+    expect(fn).toHaveBeenCalledWith(2, 1)
+  })
+
+  it('always passes an array of values when given an array of signals', () => {
+    const c = mount(new TestComponent())
+    const $a = $(1)
+    const $b = $(2)
+    const seen = []
+    c.watch([$a, $b], values => seen.push(values), { immediate: true })
+    $a.value = 10
+    $b.value = 20
+    expect(seen).toEqual([[1, 2], [10, 2], [10, 20]])
+  })
+
+  it('passes an array even when given an array of one signal', () => {
+    const c = mount(new TestComponent())
+    const $a = $(1)
+    const seen = []
+    c.watch([$a], values => seen.push(values), { immediate: true })
+    $a.value = 2
+    expect(seen).toEqual([[1], [2]])
+  })
+
+  it('stops listening to all signals when destroyed', () => {
+    const c = mount(new TestComponent())
+    const $a = $(1)
+    const $b = $(2)
+    const fn = vi.fn()
+    c.watch([$a, $b], fn)
+    c.destroy()
+    $a.value = 10
+    $b.value = 20
+    expect(fn).not.toHaveBeenCalled()
   })
 })

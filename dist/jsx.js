@@ -1,5 +1,5 @@
-import { h, e as extend } from "./Component-C6lcKG9b.js";
-import { C, P, r } from "./Component-C6lcKG9b.js";
+import { h, e as extend } from "./Component-BZQSQ8ZR.js";
+import { C, P, r } from "./Component-BZQSQ8ZR.js";
 function addRef(obj, key) {
   return function(ref) {
     obj[key] = ref;

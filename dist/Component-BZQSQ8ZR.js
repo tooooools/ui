@@ -429,11 +429,13 @@ class Component {
       arr2[index] = el;
     };
   }
+  // Subscribe to one or several signals, until the component is destroyed.
+  // When given an array of signals, the callback always receives an array of their values
   watch(signals, fn, { immediate = !1 } = {}) {
-    const arr2 = Array.isArray(signals) ? signals : [signals];
+    const isArray = Array.isArray(signals), arr2 = isArray ? signals : [signals], callback = isArray ? () => fn(arr2.map((s) => s.value)) : fn;
     for (const signal of arr2)
-      this.mounted && signal.subscribe(fn), this._collector.storeEvents.push({ store: signal, fn, init: !1 });
-    immediate && fn(arr2.length === 1 ? arr2[0].value : arr2.map((s) => s.value));
+      this.mounted && signal.subscribe(callback), this._collector.storeEvents.push({ store: signal, fn: callback, init: !1 });
+    immediate && callback(arr2[0]?.value);
   }
   // Render a vnode or array of vnodes and register the rendered content as "child" of this component.
   // Use this method when you want to add content to the component
@@ -477,4 +479,4 @@ export {
   h,
   render as r
 };
-//# sourceMappingURL=Component-C6lcKG9b.js.map
+//# sourceMappingURL=Component-BZQSQ8ZR.js.map

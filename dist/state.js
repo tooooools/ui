@@ -48,30 +48,73 @@ function writable(v) {
 class Derived extends Writable {
   #value = void 0;
   #previous = void 0;
+  #dispatched = void 0;
+  // Last value known by the listeners
   #source = void 0;
+  #sources = [];
+  #inputs = void 0;
+  // Sources values used to compute the current value
   #callback = noop;
+  #connected = !1;
   /**
    * @param {<Signal>|<Signal>[]} source - either a Signal or an array of Signal
    */
   constructor(source, callback) {
-    super(), this.#source = source, this.#callback = callback, Array.isArray(this.#source) ? this.#source.forEach(this.#connect) : this.#connect(this.#source), this.#derive();
+    super(), this.#source = source, this.#sources = Array.isArray(source) ? source : [source], this.#callback = callback, this.#derive();
   }
   get value() {
-    return this.#value;
+    return this.#refresh(), this.#value;
   }
   set value(v) {
     throw new Error("Cannot set value of a derived Signal");
   }
   get previous() {
-    return this.#previous;
+    return this.#refresh(), this.#previous;
   }
   set previous(value) {
     throw new Error("Cannot manually set previous value");
   }
-  #connect = (signal) => signal.subscribe(this.#derive);
-  #derive = () => {
-    const value = Array.isArray(this.#source) ? this.#source.map((signal) => signal.value) : this.#source.value;
-    this.#previous = this.#value, this.#value = this.#callback(value, this.#previous), this.#value !== this.#previous && this.dispatch(this.#value, this.#previous);
+  subscribe(fn, ctx, once) {
+    const node = super.subscribe(fn, ctx, once);
+    return this.#connect(), node;
+  }
+  unsubscribe(fn, ctx) {
+    super.unsubscribe(fn, ctx), this._first || this.#disconnect();
+  }
+  unsubscribeAll() {
+    super.unsubscribeAll(), this.#disconnect();
+  }
+  #connect() {
+    if (!this.#connected) {
+      this.#connected = !0, this.#dispatched = this.value;
+      for (const signal of this.#sources) signal.subscribe(this.#handleSource);
+    }
+  }
+  #disconnect() {
+    if (this.#connected) {
+      this.#connected = !1;
+      for (const signal of this.#sources) signal.unsubscribe(this.#handleSource);
+    }
+  }
+  // Derive only if a source value has changed since the last derivation
+  #refresh() {
+    this.#sources.some((signal, i) => signal.value !== this.#inputs[i]) && this.#derive();
+  }
+  #derive() {
+    this.#inputs = this.#sources.map((signal) => signal.value);
+    const value = this.#callback(
+      Array.isArray(this.#source) ? this.#inputs : this.#inputs[0],
+      this.#value
+    );
+    value !== this.#value && (this.#previous = this.#value, this.#value = value);
+  }
+  // Always derive, as a source can be manually dispatched after a mutation.
+  // Compare to the last dispatched value and not to the previous one, as the
+  // current value may already have been refreshed by a read
+  #handleSource = () => {
+    this.#derive();
+    const previous = this.#dispatched;
+    this.#value !== previous && (this.#dispatched = this.#value, this.dispatch(this.#value, previous));
   };
 }
 function derived(signals, callback) {
